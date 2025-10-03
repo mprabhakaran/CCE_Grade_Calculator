@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font for a clean look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Light background */
+        }
+        /* Custom grade color styles */
+        .grade-A1 { background-color: #2ECC71; color: white; } /* Green */
+        .grade-A2 { background-color: #27AE60; color: white; }
+        .grade-B1 { background-color: #3498DB; color: white; } /* Blue */
+        .grade-B2 { background-color: #2980B9; color: white; }
+        .grade-C1 { background-color: #F1C40F; color: black; } /* Yellow */
+        .grade-C2 { background-color: #F39C12; color: black; }
+        .grade-D { background-color: #E67E22; color: white; } /* Orange */
+        .grade-E1 { background-color: #E74C3C; color: white; } /* Red */
+        .grade-E2 { background-color: #C0392B; color: white; }
+        .grade-invalid { background-color: #34495E; color: white; } /* Dark Gray */
+
+        /* Input specific styling */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-card" class="w-full max-w-lg bg-white shadow-2xl rounded-xl p-6 md:p-8 transform transition duration-500 hover:scale-[1.01]">
+        
+        <!-- Header -->
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2 text-center">
+            Grade Assessment
+        </h1>
+        <p class="text-sm text-gray-500 mb-8 text-center">
+            Enter FA and SA scores to calculate individual and total grades.
+        </p>
+
+        <!-- Input Fields (FA and SA Only) -->
+        <div id="input-fields" class="space-y-6">
+
+            <!-- FA Input (Max 40) -->
+            <div>
+                <label for="fa-score" class="block text-sm font-medium text-gray-700 mb-1">
+                    Formative Assessment (FA / 40) Score
+                </label>
+                <input type="number" id="fa-score" placeholder="Enter score (0-40)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-sm"
+                       min="0" max="40">
+            </div>
+
+            <!-- SA Input (Max 60) -->
+            <div>
+                <label for="sa-score" class="block text-sm font-medium text-gray-700 mb-1">
+                    Summative Assessment (SA / 60) Score
+                </label>
+                <input type="number" id="sa-score" placeholder="Enter score (0-60)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-sm"
+                       min="0" max="60">
+            </div>
+            
+            <p class="text-xs text-gray-500 mt-1 text-center">
+                Total Score (FA + SA) is calculated automatically upon clicking 'Calculate Grade' or pressing **Enter**.
+            </p>
+        </div>
+        
+        <!-- Error Message Box -->
+        <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mt-6" role="alert">
+            <p class="font-bold">Input Error</p>
+            <p id="error-text" class="text-sm"></p>
+        </div>
+
+        <!-- Result Display -->
+        <div id="results-display" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+            
+            <!-- FA Grade Result -->
+            <div class="p-4 bg-blue-50 rounded-lg shadow-md">
+                <p class="text-lg font-semibold text-gray-600">FA Grade</p>
+                <div id="fa-grade-result" class="mt-2 text-3xl font-extrabold text-blue-700 min-h-[40px] flex items-center justify-center rounded-md">
+                    <span class="text-lg text-gray-400">?</span>
+                </div>
+            </div>
+
+            <!-- SA Grade Result -->
+            <div class="p-4 bg-green-50 rounded-lg shadow-md">
+                <p class="text-lg font-semibold text-gray-600">SA Grade</p>
+                <div id="sa-grade-result" class="mt-2 text-3xl font-extrabold text-green-700 min-h-[40px] flex items-center justify-center rounded-md">
+                    <span class="text-lg text-gray-400">?</span>
+                </div>
+            </div>
+
+            <!-- Total Score & Grade Result -->
+            <div class="p-4 bg-purple-100 rounded-lg shadow-md border-2 border-purple-300">
+                <p class="text-lg font-semibold text-purple-700">Total Score</p>
+                <div id="total-score-display" class="mt-1 text-2xl font-bold text-gray-800">
+                    <span class="text-lg text-gray-400">? / 100</span>
+                </div>
+                <p class="text-sm font-semibold text-purple-700 mt-2">Total Grade</p>
+                <div id="total-grade-result" class="mt-1 text-3xl font-extrabold text-white min-h-[40px] flex items-center justify-center rounded-md grade-invalid">
+                    <span class="text-lg text-white">?</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="mt-8 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+            <button id="calculate-btn"
+                    class="w-full sm:w-1/2 bg-blue-600 text-white p-3 rounded-xl font-bold uppercase tracking-wider shadow-lg hover:bg-blue-700 transition duration-150 ease-in-out transform hover:scale-[1.02] active:scale-[0.98]">
+                Calculate Grade
+            </button>
+            <button id="refresh-btn"
+                    class="w-full sm:w-1/2 bg-gray-300 text-gray-800 p-3 rounded-xl font-bold uppercase tracking-wider shadow-lg hover:bg-gray-400 transition duration-150 ease-in-out transform hover:scale-[1.02] active:scale-[0.98]">
+                Refresh
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const faInput = document.getElementById('fa-score');
+            const saInput = document.getElementById('sa-score');
+            
+            const calculateBtn = document.getElementById('calculate-btn');
+            const refreshBtn = document.getElementById('refresh-btn');
+            
+            const faResult = document.getElementById('fa-grade-result');
+            const saResult = document.getElementById('sa-grade-result');
+            const totalResult = document.getElementById('total-grade-result');
+            const totalScoreDisplay = document.getElementById('total-score-display');
+            
+            const errorBox = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+
+            /**
+             * Helper function to reset the visual state of the result divs.
+             */
+            function resetResultDiv(element) {
+                // Reset FA and SA display classes
+                if (element === faResult || element === saResult) {
+                    element.className = 'mt-2 text-3xl font-extrabold min-h-[40px] flex items-center justify-center rounded-md';
+                    element.innerHTML = '<span class="text-lg text-gray-400">?</span>';
+                }
+                // Reset Total display classes and score
+                if (element === totalResult) {
+                    element.className = 'mt-1 text-3xl font-extrabold text-white min-h-[40px] flex items-center justify-center rounded-md grade-invalid';
+                    element.innerHTML = '<span class="text-lg text-white">?</span>';
+                    totalScoreDisplay.innerHTML = '<span class="text-lg text-gray-400">? / 100</span>';
+                }
+            }
+
+            /**
+             * Applies the correct grade styling and text to the result div.
+             * @param {HTMLElement} element - The target result div.
+             * @param {string} grade - The grade string (e.g., 'A1', 'E2').
+             */
+            function displayGrade(element, grade) {
+                let colorClass = 'grade-invalid';
+                if (['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E1', 'E2'].includes(grade)) {
+                    colorClass = 'grade-' + grade;
+                }
+
+                // Total Result needs to keep the 'text-white' class, others revert to default based on parent
+                if (element === totalResult) {
+                     element.className = `mt-1 text-3xl font-extrabold text-white min-h-[40px] flex items-center justify-center rounded-md ${colorClass}`;
+                } else {
+                    element.className = `mt-2 text-3xl font-extrabold min-h-[40px] flex items-center justify-center rounded-md ${colorClass}`;
+                }
+                
+                element.textContent = grade;
+            }
+
+            /**
+             * Determines the grade based on score and type using the rules from the image.
+             * @param {number} score - The score achieved.
+             * @param {string} type - 'FA', 'SA', or 'TOTAL'.
+             * @returns {string} The corresponding grade.
+             */
+            function getGrade(score, type) {
+                if (isNaN(score) || score < 0) return 'Invalid';
+
+                switch (type) {
+                    case 'FA':
+                        if (score >= 37) return 'A1';
+                        if (score >= 33) return 'A2';
+                        if (score >= 29) return 'B1';
+                        if (score >= 25) return 'B2';
+                        if (score >= 21) return 'C1';
+                        if (score >= 17) return 'C2';
+                        if (score >= 13) return 'D';
+                        if (score >= 9) return 'E1';
+                        if (score >= 0) return 'E2';
+                        break;
+                    case 'SA':
+                        if (score >= 55) return 'A1';
+                        if (score >= 49) return 'A2';
+                        if (score >= 43) return 'B1';
+                        if (score >= 37) return 'B2';
+                        if (score >= 31) return 'C1';
+                        if (score >= 25) return 'C2';
+                        if (score >= 19) return 'D';
+                        if (score >= 13) return 'E1';
+                        if (score >= 0) return 'E2';
+                        break;
+                    case 'TOTAL':
+                        if (score >= 91) return 'A1';
+                        if (score >= 81) return 'A2';
+                        if (score >= 71) return 'B1';
+                        if (score >= 61) return 'B2';
+                        if (score >= 51) return 'C1';
+                        if (score >= 41) return 'C2';
+                        if (score >= 33) return 'D';
+                        if (score >= 21) return 'E1';
+                        if (score >= 0) return 'E2';
+                        break;
+                }
+                return 'N/A';
+            }
+
+            /**
+             * Main function to calculate all grades and display results, including automatic total calculation.
+             */
+            function calculateGrades() {
+                errorBox.classList.add('hidden'); // Clear previous errors
+                resetResultDiv(faResult);
+                resetResultDiv(saResult);
+                resetResultDiv(totalResult);
+
+                let faScore = parseFloat(faInput.value);
+                let saScore = parseFloat(saInput.value);
+                let errors = [];
+                let isFaValid = false;
+                let isSaValid = false;
+
+                // 1. FA Validation and Grading
+                if (faInput.value !== '' && !isNaN(faScore) && faScore >= 0 && faScore <= 40) {
+                    displayGrade(faResult, getGrade(faScore, 'FA'));
+                    isFaValid = true;
+                } else if (faInput.value !== '') {
+                    errors.push('FA Score must be a number between 0 and 40.');
+                }
+
+                // 2. SA Validation and Grading
+                if (saInput.value !== '' && !isNaN(saScore) && saScore >= 0 && saScore <= 60) {
+                    displayGrade(saResult, getGrade(saScore, 'SA'));
+                    isSaValid = true;
+                } else if (saInput.value !== '') {
+                    errors.push('SA Score must be a number between 0 and 60.');
+                }
+
+                // 3. Automatic Total Calculation and Grading
+                if (isFaValid && isSaValid) {
+                    const calculatedTotal = faScore + saScore;
+                    
+                    // Display the calculated score
+                    totalScoreDisplay.textContent = `${calculatedTotal.toFixed(0)} / 100`;
+
+                    // Grade the calculated total
+                    displayGrade(totalResult, getGrade(calculatedTotal, 'TOTAL'));
+                } else if (faInput.value !== '' || saInput.value !== '') {
+                    // Show message if partially calculated, but not enough info for Total
+                    totalScoreDisplay.innerHTML = '<span class="text-base text-red-500">Need both FA & SA</span>';
+                    totalResult.innerHTML = '<span class="text-lg text-white">?</span>';
+                }
+                
+                // 4. Error Display
+                if (errors.length > 0) {
+                    errorText.textContent = errors.join(' ');
+                    errorBox.classList.remove('hidden');
+                    return false; // Calculation failed due to errors
+                }
+                return true; // Calculation successful
+            }
+
+            /**
+             * Handles the Enter key press on input fields.
+             * @param {Event} e - The keydown event object.
+             */
+            function handleInputKeydown(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); // Stop default form/input behavior
+                    if (calculateGrades()) {
+                        // Successfully calculated, now reset focus to the first field
+                        faInput.focus();
+                        faInput.select(); // Select the text for easy overwriting
+                    }
+                }
+            }
+
+
+            /**
+             * Resets all input fields and result displays.
+             */
+            function refreshApp() {
+                faInput.value = '';
+                saInput.value = '';
+                errorBox.classList.add('hidden');
+                resetResultDiv(faResult);
+                resetResultDiv(saResult);
+                resetResultDiv(totalResult);
+                faInput.focus(); // Set focus to FA input after refresh
+            }
+
+            // --- Event Listeners ---
+            calculateBtn.addEventListener('click', calculateGrades);
+            refreshBtn.addEventListener('click', refreshApp);
+            
+            // Add Enter key functionality to both input fields
+            faInput.addEventListener('keydown', handleInputKeydown);
+            saInput.addEventListener('keydown', handleInputKeydown);
+
+            // Set initial focus for immediate use
+            faInput.focus();
+        });
+    </script>
+</body>
+</html>
